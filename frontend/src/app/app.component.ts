@@ -1,9 +1,9 @@
-
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
+import { SparePartsComponent } from './spare-parts/spare-parts.component';
 import { CustomerComponent } from './customer/customer.component';
 import { SalesComponent } from './sales/sales.component';
 import { ServiceComponent } from './service/service.component';
@@ -25,7 +25,8 @@ interface Bike {
     FormsModule,
     CustomerComponent,
     SalesComponent,
-    ServiceComponent
+    ServiceComponent,
+    SparePartsComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
@@ -52,10 +53,10 @@ export class AppComponent implements OnInit {
 
   loadBikes(): void {
     this.http.get<Bike[]>(this.apiUrl).subscribe({
-      next: (data) => {
+      next: (data: Bike[]) => {
         this.bikes = data;
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Bike loading error:', error);
         this.message = 'Unable to load bike details.';
       }
@@ -86,15 +87,14 @@ export class AppComponent implements OnInit {
     };
 
     this.http.post<any>(this.apiUrl, bikeData).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         this.message = response.message || 'Bike saved successfully!';
         this.clearForm();
         this.loadBikes();
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Bike saving error:', error);
-        this.message =
-          error.error?.message || 'Bike saving failed. Check backend.';
+        this.message = error.error?.message || 'Bike saving failed. Check backend.';
       }
     });
   }
@@ -108,7 +108,7 @@ export class AppComponent implements OnInit {
   }
 
   deleteBike(id?: number): void {
-    if (!id) {
+    if (id === undefined) {
       return;
     }
 
@@ -117,11 +117,11 @@ export class AppComponent implements OnInit {
     }
 
     this.http.delete<any>(`${this.apiUrl}/${id}`).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         this.message = response.message || 'Bike deleted successfully!';
         this.loadBikes();
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Bike deletion error:', error);
         this.message = 'Bike deletion failed.';
       }

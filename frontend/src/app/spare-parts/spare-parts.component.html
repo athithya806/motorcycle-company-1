@@ -1,0 +1,261 @@
+
+<div class="spare-page">
+
+    <header class="page-header">
+      <div>
+        <h1>🏍️ MOTORCYCLE COMPANY</h1>
+        <p>SPARE PARTS MANAGEMENT SYSTEM</p>
+      </div>
+      <div class="header-label">INVENTORY CONTROL</div>
+    </header>
+  
+    <section class="summary-cards">
+  
+      <div class="summary-card blue">
+        <div class="summary-icon">⚙️</div>
+        <div>
+          <h3>Total Spare Parts</h3>
+          <h2>{{ spareParts.length }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card red">
+        <div class="summary-icon">📦</div>
+        <div>
+          <h3>Total Stock Quantity</h3>
+          <h2>{{ totalStock }}</h2>
+        </div>
+      </div>
+  
+      <div class="summary-card orange">
+        <div class="summary-icon">⚠️</div>
+        <div>
+          <h3>Low Stock Items</h3>
+          <h2>{{ lowStockCount }}</h2>
+        </div>
+      </div>
+  
+    </section>
+  
+    <section class="form-section">
+  
+      <div class="section-heading">
+        <h2>{{ isEditing ? '✏️ Edit Spare Part' : '➕ Add New Spare Part' }}</h2>
+        <span>PART DETAILS</span>
+      </div>
+  
+      <div class="alert success" *ngIf="message">
+        {{ message }}
+      </div>
+  
+      <div class="alert error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+  
+      <form (ngSubmit)="saveSparePart()" #partForm="ngForm">
+  
+        <div class="form-grid">
+  
+          <div class="form-group">
+            <label>Part Name *</label>
+            <input
+              type="text"
+              name="part_name"
+              [(ngModel)]="part.part_name"
+              placeholder="Enter part name"
+              required>
+          </div>
+  
+          <div class="form-group">
+            <label>Part Code *</label>
+            <input
+              type="text"
+              name="part_code"
+              [(ngModel)]="part.part_code"
+              placeholder="Example: SP004"
+              required>
+          </div>
+  
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" [(ngModel)]="part.category">
+              <option value="">Select Category</option>
+              <option value="Engine">Engine</option>
+              <option value="Brake">Brake</option>
+              <option value="Oil">Oil</option>
+              <option value="Filter">Filter</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Tyre">Tyre</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+  
+          <div class="form-group">
+            <label>Brand</label>
+            <input
+              type="text"
+              name="brand"
+              [(ngModel)]="part.brand"
+              placeholder="Enter brand">
+          </div>
+  
+          <div class="form-group">
+            <label>Purchase Price (₹) *</label>
+            <input
+              type="number"
+              name="purchase_price"
+              [(ngModel)]="part.purchase_price"
+              min="0"
+              step="0.01"
+              required>
+          </div>
+  
+          <div class="form-group">
+            <label>Selling Price (₹) *</label>
+            <input
+              type="number"
+              name="selling_price"
+              [(ngModel)]="part.selling_price"
+              min="0"
+              step="0.01"
+              required>
+          </div>
+  
+          <div class="form-group">
+            <label>Stock Quantity</label>
+            <input
+              type="number"
+              name="stock_quantity"
+              [(ngModel)]="part.stock_quantity"
+              min="0">
+          </div>
+  
+          <div class="form-group">
+            <label>Minimum Stock Alert</label>
+            <input
+              type="number"
+              name="minimum_stock"
+              [(ngModel)]="part.minimum_stock"
+              min="0">
+          </div>
+  
+          <div class="form-group full-width">
+            <label>Supplier Name</label>
+            <input
+              type="text"
+              name="supplier_name"
+              [(ngModel)]="part.supplier_name"
+              placeholder="Enter supplier name">
+          </div>
+  
+        </div>
+  
+        <div class="form-buttons">
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="partForm.invalid">
+            {{ isEditing ? 'UPDATE SPARE PART' : 'SAVE SPARE PART' }}
+          </button>
+  
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="resetForm()">
+            CLEAR FORM
+          </button>
+        </div>
+  
+      </form>
+    </section>
+  
+    <section class="table-section">
+  
+      <div class="table-heading">
+        <div>
+          <h2>📋 Spare Parts Inventory</h2>
+          <p>View and manage all available spare parts</p>
+        </div>
+  
+        <input
+          type="text"
+          class="search-input"
+          [(ngModel)]="searchText"
+          placeholder="🔍 Search name, code, category...">
+      </div>
+  
+      <div class="loading" *ngIf="loading">
+        Loading spare parts...
+      </div>
+  
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>PART NAME</th>
+              <th>CODE</th>
+              <th>CATEGORY</th>
+              <th>BRAND</th>
+              <th>BUY PRICE</th>
+              <th>SELL PRICE</th>
+              <th>STOCK</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+            <tr *ngFor="let item of filteredParts">
+              <td>{{ item.part_id }}</td>
+              <td class="part-name">{{ item.part_name }}</td>
+              <td>{{ item.part_code }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.brand }}</td>
+              <td>₹{{ item.purchase_price }}</td>
+              <td>₹{{ item.selling_price }}</td>
+              <td>{{ item.stock_quantity }}</td>
+  
+              <td>
+                <span
+                  class="status"
+                  [class.low]="isLowStock(item)"
+                  [class.available]="!isLowStock(item)">
+                  {{ isLowStock(item) ? 'LOW STOCK' : 'AVAILABLE' }}
+                </span>
+              </td>
+  
+              <td class="action-buttons">
+                <button
+                  type="button"
+                  class="edit-btn"
+                  (click)="editSparePart(item)">
+                  Edit
+                </button>
+  
+                <button
+                  type="button"
+                  class="delete-btn"
+                  (click)="deleteSparePart(item.part_id)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+  
+            <tr *ngIf="!loading && filteredParts.length === 0">
+              <td colspan="10" class="no-data">
+                No spare parts found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+  
+    </section>
+  
+    <footer class="page-footer">
+      MOTORCYCLE COMPANY MANAGEMENT SYSTEM © 2026
+    </footer>
+  
+  </div>
+  
