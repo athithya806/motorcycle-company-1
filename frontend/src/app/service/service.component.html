@@ -1,0 +1,383 @@
+
+<div class="service-page">
+
+  <!-- COMPANY HEADER -->
+  <header class="main-header">
+    <div class="brand">
+      <div class="bike-icon">🏍️</div>
+
+      <div class="brand-text">
+        
+        <h1>MOTORCYCLE COMPANY MANAGEMENT</h1>
+
+        
+        <p>Complete Motorcycle Management System</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE TITLE -->
+  <section class="page-title">
+    <div>
+      <h2>🔧 Motorcycle Service Management</h2>
+      <p>Manage customer services, motorcycle repairs and service history</p>
+    </div>
+
+    <div class="system-status">
+      <span class="status-dot"></span>
+      System Online
+    </div>
+  </section>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="alert success" *ngIf="successMessage">
+    <span>✔</span>
+    {{ successMessage }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="alert error" *ngIf="errorMessage">
+    <span>⚠</span>
+    {{ errorMessage }}
+  </div>
+
+  <!-- DASHBOARD SUMMARY -->
+  <section class="dashboard">
+
+    <div class="summary-card blue">
+      <div class="card-icon">🛠️</div>
+      <div class="card-info">
+        <p>Total Services</p>
+        <h2>{{ totalServices }}</h2>
+        <small>All service records</small>
+      </div>
+    </div>
+
+    <div class="summary-card orange">
+      <div class="card-icon">⏳</div>
+      <div class="card-info">
+        <p>Pending Services</p>
+        <h2>{{ pendingServices }}</h2>
+        <small>Waiting for service</small>
+      </div>
+    </div>
+
+    <div class="summary-card green">
+      <div class="card-icon">✔</div>
+      <div class="card-info">
+        <p>Completed Services</p>
+        <h2>{{ completedServices }}</h2>
+        <small>Finished services</small>
+      </div>
+    </div>
+
+    <div class="summary-card purple">
+      <div class="card-icon">₹</div>
+      <div class="card-info">
+        <p>Service Revenue</p>
+        <h2>₹{{ serviceRevenue | number:'1.2-2' }}</h2>
+        <small>Completed service amount</small>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- NEW SERVICE ENTRY -->
+  <section class="content-card">
+
+    <div class="section-heading">
+      <div class="heading-icon">➕</div>
+
+      <div class="heading-text">
+        <h2>New Service Entry</h2>
+        <p>Enter customer and motorcycle service details</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="saveService()" #serviceForm="ngForm">
+
+      <div class="form-grid">
+
+        <!-- CUSTOMER -->
+        <div class="form-group">
+          <label>Customer Name <span>*</span></label>
+
+          <select
+            name="customer_id"
+            [(ngModel)]="form.customer_id"
+            required>
+
+            <option [ngValue]="null">Select Customer</option>
+
+            <option
+              *ngFor="let customer of customers"
+              [ngValue]="customer.customer_id">
+
+              {{ customer.customer_name }}
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- MOTORCYCLE -->
+        <div class="form-group">
+          <label>Motorcycle <span>*</span></label>
+
+          <select
+            name="bike_id"
+            [(ngModel)]="form.bike_id"
+            required>
+
+            <option [ngValue]="null">Select Motorcycle</option>
+
+            <option
+              *ngFor="let bike of bikes"
+              [ngValue]="bike.bike_id">
+
+              {{ bike.brand }} - {{ bike.model }}
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- VEHICLE NUMBER -->
+        <div class="form-group">
+          <label>Vehicle Number <span>*</span></label>
+
+          <input
+            type="text"
+            name="vehicle_number"
+            [(ngModel)]="form.vehicle_number"
+            placeholder="Example: TN 01 AB 1234"
+            required>
+        </div>
+
+        <!-- SERVICE DATE -->
+        <div class="form-group">
+          <label>Service Date <span>*</span></label>
+
+          <input
+            type="date"
+            name="service_date"
+            [(ngModel)]="form.service_date"
+            required>
+        </div>
+
+        <!-- SERVICE TYPE -->
+        <div class="form-group">
+          <label>Service Type <span>*</span></label>
+
+          <select
+            name="service_type"
+            [(ngModel)]="form.service_type"
+            required>
+
+            <option value="">Select Service Type</option>
+            <option value="Oil Change">Oil Change</option>
+            <option value="General Service">General Service</option>
+            <option value="Engine Repair">Engine Repair</option>
+            <option value="Brake Service">Brake Service</option>
+            <option value="Tyre Replacement">Tyre Replacement</option>
+            <option value="Battery Service">Battery Service</option>
+            <option value="Other">Other</option>
+
+          </select>
+        </div>
+
+        <!-- SERVICE CHARGE -->
+        <div class="form-group">
+          <label>Service Charge (₹) <span>*</span></label>
+
+          <input
+            type="number"
+            name="service_charge"
+            [(ngModel)]="form.service_charge"
+            min="0"
+            placeholder="Enter service charge"
+            required>
+        </div>
+
+        <!-- SERVICE STATUS -->
+        <div class="form-group">
+          <label>Service Status</label>
+
+          <select
+            name="service_status"
+            [(ngModel)]="form.service_status">
+
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+
+          </select>
+        </div>
+
+        <!-- PROBLEM DESCRIPTION -->
+        <div class="form-group full-width">
+          <label>Problem Description</label>
+
+          <textarea
+            name="problem_description"
+            [(ngModel)]="form.problem_description"
+            rows="4"
+            placeholder="Enter motorcycle problem description...">
+          </textarea>
+        </div>
+
+      </div>
+
+      <!-- FORM BUTTONS -->
+      <div class="form-actions">
+
+        <button
+          type="submit"
+          class="btn-save"
+          [disabled]="saving || serviceForm.invalid">
+
+          <span>💾</span>
+          {{ saving ? 'Saving Service...' : 'Save Service' }}
+
+        </button>
+
+        <button
+          type="button"
+          class="btn-clear"
+          (click)="clearForm()">
+
+          ↻ Clear Form
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- SERVICE HISTORY -->
+  <section class="content-card history-card">
+
+    <div class="history-heading">
+
+      <div>
+        <h2>📋 Service History</h2>
+        <p>View and manage all motorcycle service records</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="refreshServices()">
+
+        ↻ Refresh Records
+
+      </button>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>S.No</th>
+            <th>Service ID</th>
+            <th>Customer</th>
+            <th>Motorcycle</th>
+            <th>Vehicle Number</th>
+            <th>Service Date</th>
+            <th>Service Type</th>
+            <th>Charge</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let service of services; let i = index">
+
+            <td>{{ i + 1 }}</td>
+
+            <td>
+              <span class="service-id">
+                #{{ service.service_id }}
+              </span>
+            </td>
+
+            <td class="customer-name">
+              {{ service.customer_name }}
+            </td>
+
+            <td>
+              {{ service.brand }} {{ service.model }}
+            </td>
+
+            <td>
+              <span class="vehicle-number">
+                {{ service.vehicle_number }}
+              </span>
+            </td>
+
+            <td>
+              {{ service.service_date | date:'dd-MM-yyyy':'UTC' }}
+            </td>
+
+            <td>{{ service.service_type }}</td>
+
+            <td class="amount">
+              ₹{{ service.service_charge | number:'1.2-2' }}
+            </td>
+
+            <td>
+              <select
+                class="status-select"
+                [ngModel]="service.service_status"
+                (ngModelChange)="updateStatus(service, $event)"
+                [ngModelOptions]="{standalone: true}">
+
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+
+              </select>
+            </td>
+
+          </tr>
+
+          <!-- EMPTY TABLE -->
+          <tr *ngIf="services.length === 0">
+
+            <td colspan="9" class="empty-row">
+
+              <div class="empty-icon">📋</div>
+              <h3>No Service Records Found</h3>
+              <p>Add a new service using the form above.</p>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- TABLE FOOTER -->
+    <div class="table-footer">
+      <span>Total Service Records:</span>
+      <strong>{{ services.length }}</strong>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="page-footer">
+    <p>© 2026 Motorcycle Company Management | Complete Motorcycle Management System</p>
+  </footer>
+
+</div>

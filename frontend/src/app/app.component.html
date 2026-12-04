@@ -1,0 +1,207 @@
+
+<div class="main-container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <h1>🏍️ MOTORCYCLE COMPANY MANAGEMENT</h1>
+    <p>Complete Motorcycle Management System</p>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section class="dashboard">
+
+    <div class="dashboard-card">
+      <h3>Total Brands</h3>
+      <h2>{{ totalBrands }}</h2>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Total Bikes</h3>
+      <h2>{{ totalBikes }}</h2>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Total Stock</h3>
+      <h2>{{ totalStock }}</h2>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Total Stock Value</h3>
+      <h2>₹{{ totalValue | number:'1.2-2' }}</h2>
+    </div>
+
+  </section>
+
+  <!-- MESSAGE -->
+  <div class="message" *ngIf="message">
+    {{ message }}
+  </div>
+
+  <!-- BIKE MANAGEMENT -->
+  <section class="content-section">
+
+    <div class="section-header">
+      <h2>🏍️ Bike Management</h2>
+      <p>Add and manage motorcycle details</p>
+    </div>
+
+    <form (ngSubmit)="saveBike()">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Bike Brand</label>
+          <input
+            type="text"
+            name="bikeBrand"
+            [(ngModel)]="bikeBrand"
+            placeholder="Enter bike brand"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Bike Model</label>
+          <input
+            type="text"
+            name="bikeModel"
+            [(ngModel)]="bikeModel"
+            placeholder="Enter bike model"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Engine CC</label>
+          <input
+            type="number"
+            name="engineCC"
+            [(ngModel)]="engineCC"
+            placeholder="Enter engine CC"
+            min="1"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Bike Price (₹)</label>
+          <input
+            type="number"
+            name="bikePrice"
+            [(ngModel)]="bikePrice"
+            placeholder="Enter bike price"
+            min="0"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Stock Quantity</label>
+          <input
+            type="number"
+            name="stockQuantity"
+            [(ngModel)]="stockQuantity"
+            placeholder="Enter stock quantity"
+            min="0"
+            required>
+        </div>
+
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="save-btn">
+          Save Bike
+        </button>
+
+        <button
+          type="button"
+          class="clear-btn"
+          (click)="clearForm()">
+          Clear
+        </button>
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- BIKE INVENTORY -->
+  <section class="content-section">
+
+    <div class="section-header">
+      <h2>📋 Bike Inventory</h2>
+      <p>Available motorcycle stock details</p>
+    </div>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Bike ID</th>
+            <th>Brand</th>
+            <th>Model</th>
+            <th>Engine CC</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let bike of bikes">
+
+            <td>{{ bike.bike_id }}</td>
+            <td>{{ bike.brand }}</td>
+            <td>{{ bike.model }}</td>
+            <td>{{ bike.engine_cc }} CC</td>
+            <td>₹{{ bike.price | number:'1.2-2' }}</td>
+            <td>{{ bike.stock }}</td>
+
+            <td>
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteBike(bike.bike_id)">
+                Delete
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="bikes.length === 0">
+            <td colspan="7">
+              No bike records found.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- CUSTOMER MANAGEMENT -->
+  <section class="component-section">
+    <app-customer></app-customer>
+  </section>
+
+  <!-- SALES MANAGEMENT -->
+  <section class="component-section">
+    <app-sales></app-sales>
+  </section>
+
+  <!-- SERVICE MANAGEMENT -->
+  <section class="component-section">
+    <app-service></app-service>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>Motorcycle Company Management System</p>
+    <p>Inventory | Customers | Sales | Services</p>
+  </footer>
+
+</div>
+
+

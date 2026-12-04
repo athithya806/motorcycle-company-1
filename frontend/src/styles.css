@@ -1,0 +1,19 @@
+/* You can add global styles to this file, and also import other style files */
+.container {
+    background: #f1f5f9;
+    min-height: 100vh;
+    text-align: center;
+    padding: 40px;
+    font-family: Arial;
+  }
+  
+  h1 {
+    background: #81a2c2;
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+  }
+  
+  h2 {
+    color: #333;
+  }

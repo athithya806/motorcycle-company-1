@@ -1,0 +1,104 @@
+<p>sales works!</p>
+
+<div class="sales-container">
+
+    <h2>🏍️ BIKE SALES MANAGEMENT</h2>
+  
+    <div class="sales-form">
+      <h3>NEW BIKE SALE</h3>
+  
+      <div class="form-grid">
+  
+        <div>
+          <label>Select Customer *</label>
+          <select [(ngModel)]="selectedCustomerId">
+            <option [ngValue]="null">Select Customer</option>
+            @for (customer of customers; track customer.customer_id) {
+              <option [ngValue]="customer.customer_id">
+                {{ customer.customer_name }} - {{ customer.phone }}
+              </option>
+            }
+          </select>
+        </div>
+  
+        <div>
+          <label>Select Bike *</label>
+          <select [(ngModel)]="selectedBikeId" (ngModelChange)="selectBike()">
+            <option [ngValue]="null">Select Bike</option>
+            @for (bike of bikes; track bike.bike_id) {
+              <option [ngValue]="bike.bike_id">
+                {{ bike.brand }} {{ bike.model }} ({{ bike.stock }} in stock)
+              </option>
+            }
+          </select>
+        </div>
+  
+        <div>
+          <label>Quantity *</label>
+          <input type="number" min="1" [(ngModel)]="quantity">
+        </div>
+  
+        <div>
+          <label>Selling Price *</label>
+          <input type="number" min="1" [(ngModel)]="sellingPrice">
+        </div>
+  
+      </div>
+  
+      <div class="total-box">
+        Total Amount: ₹{{ totalAmount | number:'1.2-2' }}
+      </div>
+  
+      <button class="save-btn" (click)="saveSale()">💾 SAVE SALE</button>
+      <button class="clear-btn" (click)="clearForm()">CLEAR FORM</button>
+  
+      @if (message) {
+        <p class="message">{{ message }}</p>
+      }
+    </div>
+  
+    <div class="sales-table">
+      <h3>SALES HISTORY</h3>
+  
+      <table>
+        <thead>
+          <tr>
+            <th>S.No</th>
+            <th>Sale ID</th>
+            <th>Customer</th>
+            <th>Bike</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+  
+        <tbody>
+          @for (sale of sales; track sale.sale_id; let i = $index) {
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td>{{ sale.sale_id }}</td>
+              <td>{{ sale.customer_name || sale.customer_id }}</td>
+              <td>{{ sale.bike_name || sale.bike_id }}</td>
+              <td>{{ sale.quantity }}</td>
+              <td>₹{{ sale.selling_price }}</td>
+              <td>₹{{ sale.total_amount }}</td>
+              <td>
+                <button class="delete-btn"
+                  (click)="deleteSale(sale.sale_id)">
+                  DELETE
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">No sales records available.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  
+  </div>
+  

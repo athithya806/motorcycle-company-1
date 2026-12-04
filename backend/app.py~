@@ -1,0 +1,227 @@
+
+# =====================================
+# SERVICE GET API
+# =====================================
+
+@app.route("/services", methods=["GET"])
+def get_services():
+    conn = None
+    cur = None
+
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+
+        cur.execute("""
+            SELECT
+                s.*,
+                c.customer_name,
+                c.phone,
+                b.brand,
+                b.model
+            FROM services s
+            LEFT JOIN customers c
+                ON s.customer_id = c.customer_id
+            LEFT JOIN bikes b
+                ON s.bike_id = b.bike_id
+            ORDER BY s.service_id DESC
+        """)
+
+        services = cur.fetchall()
+
+        return jsonify(services)
+
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+    finally:
+        if cur:
+            cur.close()
+        if conn:
+            conn.close()
+
+
+# =====================================
+# SERVICE SAVE API
+# =====================================
+
+@app.route("/services", methods=["POST"])
+def add_service():
+    conn = None
+    cur = None
+
+    try:
+        data = request.get_json(silent=True)
+
+        if not data:
+            return jsonify({
+                "success": False,
+                "message": "No service data received"
+            }), 400
+
+        customer_id = data.get("customer_id")
+        bike_id = data.get("bike_id")
+        vehicle_number = data.get("vehicle_number")
+        service_date = data.get("service_date")
+        service_type = data.get("service_type")
+        problem_description = data.get("problem_description")
+        service_charge = float(data.get("service_charge", 0))
+        service_status = data.get("service_status", "Pending")
+
+        if not customer_id or not bike_id:
+            return jsonify({
+                "success": False,
+                "message": "Customer and bike are required"
+            }), 400
+
+        if not vehicle_number or not service_date or not service_type:
+            return jsonify({
+                "success": False,
+                "message": "Vehicle number, service date and service type are required"
+            }), 400
+
+        if service_charge < 0:
+            return jsonify({
+                "success": False,
+                "message": "Service charge cannot be negative"
+            }), 400
+
+        if service_status not in ["Pending", "In Progress", "Completed"]:
+            return jsonify({
+                "success": False,
+                "message": "Invalid service status"
+            }), 400
+
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+
+        cur.execute("""
+            INSERT INTO services (
+                customer_id,
+                bike_id,
+                vehicle_number,
+                service_date,
+                service_type,
+                problem_description,
+                service_charge,
+                service_status
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING *
+        """, (
+            customer_id,
+            bike_id,
+            vehicle_number,
+            service_date,
+            service_type,
+            problem_description,
+            service_charge,
+            service_status
+        ))
+
+        service = cur.fetchone()
+        conn.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Service saved successfully",
+            "service": service
+        }), 201
+
+    except (ValueError, TypeError) as e:
+        if conn:
+            conn.rollback()
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid service values",
+            "error": str(e)
+        }), 400
+
+    except Exception as e:
+        if conn:
+            conn.rollback()
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+    finally:
+        if cur:
+            cur.close()
+        if conn:
+            conn.close()
+
+
+# =====================================
+# SERVICE STATUS UPDATE API
+# =====================================
+
+@app.route("/services/<int:service_id>/status", methods=["PUT"])
+def update_service_status(service_id):
+    conn = None
+    cur = None
+
+    try:
+        data = request.get_json(silent=True)
+
+        if not data:
+            return jsonify({
+                "success": False,
+                "message": "No status received"
+            }), 400
+
+        service_status = data.get("service_status")
+
+        if service_status not in ["Pending", "In Progress", "Completed"]:
+            return jsonify({
+                "success": False,
+                "message": "Invalid service status"
+            }), 400
+
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+
+        cur.execute("""
+            UPDATE services
+            SET service_status = %s
+            WHERE service_id = %s
+            RETURNING *
+        """, (service_status, service_id))
+
+        service = cur.fetchone()
+
+        if not service:
+            conn.rollback()
+
+            return jsonify({
+                "success": False,
+                "message": "Service record not found"
+            }), 404
+
+        conn.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Service status updated successfully",
+            "service": service
+        })
+
+    except Exception as e:
+        if conn:
+            conn.rollback()
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+    finally:
+        if cur:
+            cur.close()
+        if conn:
+            conn.close()
